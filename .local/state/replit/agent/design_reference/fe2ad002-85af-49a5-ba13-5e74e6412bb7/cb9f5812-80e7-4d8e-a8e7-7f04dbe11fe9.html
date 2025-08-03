@@ -1,0 +1,493 @@
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Manga Portfolio - Refactored</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'jp': ['Noto Sans JP', 'sans-serif']
+                    },
+                    colors: {
+                        'manga': {
+                            'dark': '#1a1a1a',
+                            'light': '#f8f9fa',
+                            'pink': '#ff6b9d',
+                            'blue': '#4f46e5',
+                            'gray': '#6b7280'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'float': 'float 3s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-manga-light dark:bg-manga-dark text-gray-900 dark:text-gray-100 transition-colors duration-300 overflow-x-hidden">
+
+<!-- @COMPONENT: NavigationHeader -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 dark:bg-manga-dark/90 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <div class="flex-shrink-0">
+                <h1 class="text-xl font-bold text-manga-pink">MangaCanvas</h1>
+            </div>
+            
+            <!-- Navigation Links -->
+            <div class="hidden md:block">
+                <div class="ml-10 flex items-baseline space-x-8">
+                    <a href="#story" class="text-gray-700 dark:text-gray-300 hover:text-manga-pink transition-colors px-3 py-2 text-sm font-medium">Story</a>
+                    <a href="#blog" class="text-gray-700 dark:text-gray-300 hover:text-manga-pink transition-colors px-3 py-2 text-sm font-medium">Blog</a>
+                    <a href="#socials" class="text-gray-700 dark:text-gray-300 hover:text-manga-pink transition-colors px-3 py-2 text-sm font-medium">Socials</a>
+                    <a href="#contact" class="text-gray-700 dark:text-gray-300 hover:text-manga-pink transition-colors px-3 py-2 text-sm font-medium">Contact</a>
+                </div>
+            </div>
+
+            <!-- Mobile menu button -->
+            <div class="md:hidden">
+                <button data-event="click:toggleMobileMenu" class="text-gray-700 dark:text-gray-300 hover:text-manga-pink">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+<!-- @END_COMPONENT: NavigationHeader -->
+
+<!-- @COMPONENT: StorySection -->
+<section id="story" class="relative min-h-screen pt-16">
+    <!-- Skip to Contact Pill - Positioned above panel, doesn't block navbar -->
+    <div class="absolute top-20 left-1/2 transform -translate-x-1/2 z-40">
+        <a href="#contact" class="inline-flex items-center px-4 py-2 bg-manga-pink/90 hover:bg-manga-pink text-white rounded-full text-sm font-medium transition-all duration-300 hover:scale-105 animate-float">
+            <i class="fas fa-envelope mr-2"></i>
+            Skip to Contact
+        </a>
+    </div>
+
+    <!-- Story Panel Container - 90-95% viewport height -->
+    <div class="relative w-full" style="height: 95vh;">
+        
+        <!-- @MAP: storyPages.map((page, index) => ( -->
+        <!-- Story Panel -->
+        <div class="absolute inset-0 overflow-hidden rounded-lg mx-4 mt-8 mb-4 shadow-2xl bg-white dark:bg-gray-900" data-mock="true">
+            
+            <!-- Navigation Click Areas -->
+            <div class="absolute inset-0 flex">
+                <!-- Left Click Area -->
+                <button data-event="click:previousPage" class="w-1/2 h-full z-30 flex items-center justify-start pl-8 opacity-0 hover:opacity-100 transition-opacity group">
+                    <div class="bg-black/20 rounded-full p-3 group-hover:bg-black/40 transition-colors">
+                        <i class="fas fa-chevron-left text-white text-xl"></i>
+                    </div>
+                </button>
+                
+                <!-- Right Click Area -->
+                <button data-event="click:nextPage" class="w-1/2 h-full z-30 flex items-center justify-end pr-8 opacity-0 hover:opacity-100 transition-opacity group">
+                    <div class="bg-black/20 rounded-full p-3 group-hover:bg-black/40 transition-colors">
+                        <i class="fas fa-chevron-right text-white text-xl"></i>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Manga Page Image -->
+            <!-- A dramatic manga-style illustration showing a character in action -->
+            <div class="w-full h-full bg-cover bg-center bg-no-repeat" 
+                 style="background-image: url('https://images.unsplash.com/photo-1612198188060-c7c2a3b66eae?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=1600');">
+            </div>
+
+            <!-- Mute/Unmute Button - Top-right of story panel -->
+            <button data-event="click:toggleMute" class="absolute top-4 right-4 z-40 bg-black/60 hover:bg-black/80 text-white rounded-full p-3 transition-all duration-300 hover:scale-110">
+                <i class="fas fa-volume-up text-lg" data-mock="true"></i>
+                <!-- @STATE: isMuted:boolean = false -->
+            </button>
+
+            <!-- Page Progress Indicator -->
+            <div class="absolute top-4 left-4 z-40">
+                <div class="bg-black/60 text-white px-3 py-1 rounded-full text-sm font-medium">
+                    <span data-bind="currentPage">1</span> / <span data-bind="totalPages">12</span>
+                </div>
+            </div>
+
+            <!-- Text Overlay - Bottom 30% -->
+            <div class="absolute bottom-0 left-0 right-0 h-[30%] bg-gradient-to-t from-black/90 via-black/70 to-transparent flex items-end p-6 z-20">
+                <div class="w-full">
+                    <!-- Character Name -->
+                    <div class="mb-2">
+                        <span class="bg-manga-pink px-3 py-1 rounded-full text-white text-sm font-medium" data-mock="true">Akira</span>
+                    </div>
+                    
+                    <!-- Dialogue Text -->
+                    <div class="bg-white/95 dark:bg-gray-900/95 rounded-lg p-4 font-jp">
+                        <p class="text-gray-900 dark:text-gray-100 leading-relaxed" data-mock="true">
+                            "The power within me is awakening... I can feel the ancient spirits calling to me from beyond the veil of reality!"
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_MAP )) -->
+
+    </div>
+</section>
+<!-- @END_COMPONENT: StorySection -->
+
+<!-- @COMPONENT: BlogSection -->
+<section id="blog" class="py-20 bg-gray-50 dark:bg-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Blog</h2>
+            <p class="text-xl text-gray-600 dark:text-gray-400">Behind the scenes of manga creation</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- @MAP: blogPosts.map(post => ( -->
+            <article class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow" data-mock="true">
+                <!-- A cozy art studio with drawing tablets and manga sketches -->
+                <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                     alt="Art studio workspace" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Creating Dynamic Action Scenes</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Learn the techniques I use to create powerful and engaging action sequences in manga...</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-500">March 15, 2024</span>
+                        <a href="#" class="text-manga-pink hover:text-manga-pink/80 font-medium">Read More</a>
+                    </div>
+                </div>
+            </article>
+            <!-- @END_MAP )) -->
+
+            <article class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow" data-mock="true">
+                <!-- A collection of colorful manga character sketches and design concepts -->
+                <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                     alt="Character design sketches" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Character Development Process</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">From initial concept to final design - how I bring characters to life...</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-500">March 10, 2024</span>
+                        <a href="#" class="text-manga-pink hover:text-manga-pink/80 font-medium">Read More</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow" data-mock="true">
+                <!-- A digital art workspace showing manga panel layouts and storyboards -->
+                <img src="https://images.unsplash.com/photo-1609743522653-52354461eb27?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                     alt="Digital storyboard workspace" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Storyboarding Techniques</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">The art of visual storytelling through effective panel composition...</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-500">March 5, 2024</span>
+                        <a href="#" class="text-manga-pink hover:text-manga-pink/80 font-medium">Read More</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+<!-- @END_COMPONENT: BlogSection -->
+
+<!-- @COMPONENT: SocialsSection -->
+<section id="socials" class="py-20 bg-white dark:bg-manga-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Connect With Me</h2>
+            <p class="text-xl text-gray-600 dark:text-gray-400">Follow my creative journey across platforms</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <a href="#" class="group bg-gradient-to-br from-purple-600 to-pink-600 rounded-xl p-6 text-white hover:scale-105 transition-transform" data-mock="true">
+                <div class="flex items-center justify-between mb-4">
+                    <i class="fab fa-instagram text-3xl"></i>
+                    <i class="fas fa-external-link-alt group-hover:translate-x-1 transition-transform"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Instagram</h3>
+                <p class="text-white/80">Daily art posts and behind-the-scenes content</p>
+                <div class="mt-4 text-sm opacity-80">@mangacanvas</div>
+            </a>
+
+            <a href="#" class="group bg-gradient-to-br from-blue-600 to-cyan-600 rounded-xl p-6 text-white hover:scale-105 transition-transform" data-mock="true">
+                <div class="flex items-center justify-between mb-4">
+                    <i class="fab fa-twitter text-3xl"></i>
+                    <i class="fas fa-external-link-alt group-hover:translate-x-1 transition-transform"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Twitter</h3>
+                <p class="text-white/80">Updates, announcements, and art tips</p>
+                <div class="mt-4 text-sm opacity-80">@mangacanvas</div>
+            </a>
+
+            <a href="#" class="group bg-gradient-to-br from-red-600 to-orange-600 rounded-xl p-6 text-white hover:scale-105 transition-transform" data-mock="true">
+                <div class="flex items-center justify-between mb-4">
+                    <i class="fab fa-youtube text-3xl"></i>
+                    <i class="fas fa-external-link-alt group-hover:translate-x-1 transition-transform"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">YouTube</h3>
+                <p class="text-white/80">Speed drawing videos and tutorials</p>
+                <div class="mt-4 text-sm opacity-80">MangaCanvas Studio</div>
+            </a>
+
+            <a href="#" class="group bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl p-6 text-white hover:scale-105 transition-transform" data-mock="true">
+                <div class="flex items-center justify-between mb-4">
+                    <i class="fab fa-discord text-3xl"></i>
+                    <i class="fas fa-external-link-alt group-hover:translate-x-1 transition-transform"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Discord</h3>
+                <p class="text-white/80">Join the community and chat with fellow artists</p>
+                <div class="mt-4 text-sm opacity-80">MangaCanvas#1234</div>
+            </a>
+        </div>
+    </div>
+</section>
+<!-- @END_COMPONENT: SocialsSection -->
+
+<!-- @COMPONENT: ContactSection -->
+<section id="contact" class="py-20 bg-gray-50 dark:bg-gray-900">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Get In Touch</h2>
+            <p class="text-xl text-gray-600 dark:text-gray-400">Let's collaborate on your next manga project</p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
+            <form class="space-y-6" data-implementation="Handle form submission with validation">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Name</label>
+                        <input type="text" id="name" name="name" required 
+                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-manga-pink focus:border-transparent dark:bg-gray-700 dark:text-white transition-colors"
+                               placeholder="Your name" data-mock="true">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                        <input type="email" id="email" name="email" required 
+                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-manga-pink focus:border-transparent dark:bg-gray-700 dark:text-white transition-colors"
+                               placeholder="your@email.com" data-mock="true">
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Subject</label>
+                    <input type="text" id="subject" name="subject" required 
+                           class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-manga-pink focus:border-transparent dark:bg-gray-700 dark:text-white transition-colors"
+                           placeholder="What's this about?" data-mock="true">
+                </div>
+                
+                <div>
+                    <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message</label>
+                    <textarea id="message" name="message" rows="6" required 
+                              class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-manga-pink focus:border-transparent dark:bg-gray-700 dark:text-white transition-colors resize-none"
+                              placeholder="Tell me about your project..." data-mock="true"></textarea>
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" 
+                            class="bg-manga-pink hover:bg-manga-pink/90 text-white font-semibold py-3 px-8 rounded-lg transition-colors hover:scale-105 transform duration-200"
+                            data-event="click:handleSubmit">
+                        Send Message
+                        <i class="fas fa-paper-plane ml-2"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+<!-- @END_COMPONENT: ContactSection -->
+
+<!-- Dark/Light Mode Toggle - Fixed bottom-right corner -->
+<button data-event="click:toggleTheme" 
+        class="fixed bottom-6 right-6 z-50 bg-manga-blue hover:bg-manga-blue/90 text-white rounded-full p-4 shadow-lg transition-all duration-300 hover:scale-110">
+    <i class="fas fa-moon text-lg dark:hidden"></i>
+    <i class="fas fa-sun text-lg hidden dark:inline"></i>
+    <!-- @STATE: isDarkMode:boolean = false -->
+</button>
+
+<!-- Audio Element for Background Music -->
+<audio id="backgroundMusic" loop autoplay muted data-implementation="Implement music controls and autoplay logic">
+    <!-- TODO: Add actual audio source -->
+</audio>
+
+<script>
+(function() {
+    'use strict';
+    
+    // TODO: Implement business logic, API calls, or state management
+    
+    // Theme Toggle Functionality
+    function initThemeToggle() {
+        const themeToggle = document.querySelector('[data-event="click:toggleTheme"]');
+        const html = document.documentElement;
+        
+        // Check for saved theme preference or default to 'light'
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        
+        if (currentTheme === 'dark') {
+            html.classList.add('dark');
+        }
+        
+        themeToggle?.addEventListener('click', function() {
+            html.classList.toggle('dark');
+            const theme = html.classList.contains('dark') ? 'dark' : 'light';
+            localStorage.setItem('theme', theme);
+        });
+    }
+    
+    // Mobile Menu Toggle
+    function initMobileMenu() {
+        const mobileMenuButton = document.querySelector('[data-event="click:toggleMobileMenu"]');
+        // TODO: Implement mobile menu functionality
+        mobileMenuButton?.addEventListener('click', function() {
+            console.log('Mobile menu toggle clicked');
+        });
+    }
+    
+    // Story Navigation
+    function initStoryNavigation() {
+        const prevButton = document.querySelector('[data-event="click:previousPage"]');
+        const nextButton = document.querySelector('[data-event="click:nextPage"]');
+        
+        prevButton?.addEventListener('click', function() {
+            console.log('Previous page clicked');
+            // TODO: Implement page navigation logic
+        });
+        
+        nextButton?.addEventListener('click', function() {
+            console.log('Next page clicked');
+            // TODO: Implement page navigation logic
+        });
+    }
+    
+    // Audio Controls
+    function initAudioControls() {
+        const muteToggle = document.querySelector('[data-event="click:toggleMute"]');
+        const audio = document.getElementById('backgroundMusic');
+        
+        muteToggle?.addEventListener('click', function() {
+            if (audio) {
+                audio.muted = !audio.muted;
+                const icon = this.querySelector('i');
+                if (audio.muted) {
+                    icon.className = 'fas fa-volume-mute text-lg';
+                } else {
+                    icon.className = 'fas fa-volume-up text-lg';
+                }
+            }
+        });
+    }
+    
+    // Form Submission
+    function initContactForm() {
+        const form = document.querySelector('form');
+        form?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Form submitted');
+            // TODO: Implement form validation and submission
+        });
+    }
+    
+    // Smooth Scrolling for Navigation Links
+    function initSmoothScrolling() {
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    }
+    
+    // Initialize all functionality when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        initThemeToggle();
+        initMobileMenu();
+        initStoryNavigation();
+        initAudioControls();
+        initContactForm();
+        initSmoothScrolling();
+    });
+    
+    // Handle viewport height for mobile browsers
+    function setViewportHeight() {
+        const vh = window.innerHeight * 0.01;
+        document.documentElement.style.setProperty('--vh', `${vh}px`);
+    }
+    
+    window.addEventListener('resize', setViewportHeight);
+    setViewportHeight();
+    
+})();
+</script>
+
+<style>
+/* Custom CSS for viewport height on mobile */
+.story-panel-height {
+    height: calc(95 * var(--vh, 1vh));
+}
+
+/* Ensure text overlay positioning */
+.text-overlay-height {
+    height: 30%;
+}
+
+/* Smooth transitions for all interactive elements */
+* {
+    transition-property: transform, opacity, background-color, border-color, color;
+    transition-duration: 200ms;
+    transition-timing-function: ease-in-out;
+}
+
+/* Custom scrollbar for better aesthetics */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ff6b9d;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #e55a89;
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-track {
+    background: #374151;
+}
+</style>
+
+</body>
+</html>

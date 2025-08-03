@@ -1,0 +1,546 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Manga Portfolio - MangaCanvas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    'story': ['Crimson Text', 'serif'],
+                },
+                animation: {
+                    'float': 'float 3s ease-in-out infinite',
+                    'shimmer': 'shimmer 2s linear infinite',
+                },
+            }
+        },
+        darkMode: 'class'
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: calc(200px + 100%) 0; }
+        }
+        
+        .scrapbook-tilt-1 { transform: rotate(-2deg) translate(5px, -3px); }
+        .scrapbook-tilt-2 { transform: rotate(1.5deg) translate(-3px, 5px); }
+        .scrapbook-tilt-3 { transform: rotate(-1deg) translate(8px, 2px); }
+        .scrapbook-tilt-4 { transform: rotate(2deg) translate(-5px, -4px); }
+        
+        .image-placeholder {
+            background: linear-gradient(90deg, #f0f0f0 25%, transparent 50%, #f0f0f0 75%);
+            background-size: 200px 100%;
+            animation: shimmer 2s linear infinite;
+        }
+        
+        .dark .image-placeholder {
+            background: linear-gradient(90deg, #374151 25%, transparent 50%, #374151 75%);
+            background-size: 200px 100%;
+        }
+        
+        .story-panel {
+            height: 92vh;
+            min-height: 600px;
+        }
+        
+        .navigation-area {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            z-index: 10;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        
+        .navigation-area:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .nav-left { left: 0; }
+        .nav-right { right: 0; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+
+    <!-- @COMPONENT: GlobalAudioControl -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="globalAudioToggle" class="bg-white dark:bg-gray-800 rounded-full p-3 shadow-lg hover:shadow-xl transition-all duration-300 border dark:border-gray-700" data-event="click:toggleGlobalAudio">
+            <i class="fas fa-volume-up text-gray-700 dark:text-gray-300 text-lg" id="audioIcon"></i>
+        </button>
+    </div>
+    <!-- @END_COMPONENT: GlobalAudioControl -->
+
+    <!-- @COMPONENT: ThemeToggle -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button id="themeToggle" class="bg-indigo-500 hover:bg-indigo-600 text-white rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300 animate-float" data-event="click:toggleTheme">
+            <i class="fas fa-moon text-lg" id="themeIcon"></i>
+        </button>
+    </div>
+    <!-- @END_COMPONENT: ThemeToggle -->
+
+    <!-- @COMPONENT: TopNavigation -->
+    <nav class="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <h1 class="text-xl font-bold text-gray-900 dark:text-white">MangaCanvas</h1>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#story" class="text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Story</a>
+                        <a href="#blog" class="text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Blog</a>
+                        <a href="#socials" class="text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Socials</a>
+                    </div>
+                </div>
+                
+                <!-- @STATE: currentPage:number = 1, totalPages:number = 5 -->
+                <div class="flex items-center space-x-4">
+                    <div class="hidden sm:block text-sm text-gray-600 dark:text-gray-400">
+                        <span data-bind="currentPage">1</span> / <span data-bind="totalPages">5</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: TopNavigation -->
+
+    <!-- @COMPONENT: SkipToContact -->
+    <div class="fixed top-20 left-1/2 transform -translate-x-1/2 z-30">
+        <button class="bg-pink-500 hover:bg-pink-600 text-white px-6 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300" data-event="click:skipToContact">
+            <i class="fas fa-envelope mr-2"></i>
+            Skip to Contact
+        </button>
+    </div>
+    <!-- @END_COMPONENT: SkipToContact -->
+
+    <!-- @COMPONENT: StoryContainer -->
+    <main class="pt-16">
+        <!-- @COMPONENT: StoryPanel [currentPage] -->
+        <div class="story-panel relative bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 overflow-hidden">
+            
+            <!-- Navigation Areas -->
+            <div class="navigation-area nav-left" data-event="click:previousPage" data-implementation="Navigate to previous story page">
+                <div class="absolute left-4 top-1/2 transform -translate-y-1/2 opacity-0 hover:opacity-100 transition-opacity duration-300">
+                    <i class="fas fa-chevron-left text-white text-2xl bg-black/30 rounded-full p-3"></i>
+                </div>
+            </div>
+            
+            <div class="navigation-area nav-right" data-event="click:nextPage" data-implementation="Navigate to next story page">
+                <div class="absolute right-4 top-1/2 transform -translate-y-1/2 opacity-0 hover:opacity-100 transition-opacity duration-300">
+                    <i class="fas fa-chevron-right text-white text-2xl bg-black/30 rounded-full p-3"></i>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: ScrapbookGallery [images, layout] -->
+            <div class="absolute inset-0 p-8 flex items-center justify-center">
+                <div class="relative w-full max-w-6xl h-full">
+                    
+                    <!-- Page 1 Layout: 3 Images Scrapbook Style -->
+                    <!-- @MAP: currentPageImages.map((image, index) => ( -->
+                    
+                    <!-- Main focal image -->
+                    <!-- A dramatic manga-style landscape with cherry blossoms and ancient temple -->
+                    <div class="absolute top-12 left-12 scrapbook-tilt-1 shadow-xl hover:shadow-2xl transition-shadow duration-300" data-mock="true">
+                        <div class="w-80 h-64 bg-white dark:bg-gray-700 rounded-lg p-2 rotate-[-2deg]">
+                            <img src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600" 
+                                 alt="Cherry blossoms with temple" 
+                                 class="w-full h-full object-cover rounded image-placeholder" 
+                                 data-mock-image="true" />
+                        </div>
+                    </div>
+                    
+                    <!-- Secondary character image -->
+                    <!-- A close-up portrait of a manga character with determined expression -->
+                    <div class="absolute top-24 right-16 scrapbook-tilt-2 shadow-lg hover:shadow-xl transition-shadow duration-300" data-mock="true">
+                        <div class="w-56 h-72 bg-white dark:bg-gray-700 rounded-lg p-2 rotate-[1.5deg]">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&h=700" 
+                                 alt="Portrait of determined character" 
+                                 class="w-full h-full object-cover rounded image-placeholder" 
+                                 data-mock-image="true" />
+                        </div>
+                    </div>
+                    
+                    <!-- Action scene image -->
+                    <!-- A dynamic action scene with flowing movement and energy -->
+                    <div class="absolute bottom-32 left-32 scrapbook-tilt-3 shadow-lg hover:shadow-xl transition-shadow duration-300" data-mock="true">
+                        <div class="w-64 h-48 bg-white dark:bg-gray-700 rounded-lg p-2 rotate-[-1deg]">
+                            <img src="https://pixabay.com/get/g3c065e8e89af665371d64272c24a048b6a297b69053bc76258fc26827cd7f17853c16e92249a0f2dd2f6083d00cb5d7ee2cc726f6dcbd61676df98ed4b354eee_1280.jpg" 
+                                 alt="Dynamic action scene" 
+                                 class="w-full h-full object-cover rounded image-placeholder" 
+                                 data-mock-image="true" />
+                        </div>
+                    </div>
+                    
+                    <!-- Atmospheric detail image -->
+                    <!-- A mystical atmospheric detail with floating elements -->
+                    <div class="absolute bottom-16 right-24 scrapbook-tilt-4 shadow-lg hover:shadow-xl transition-shadow duration-300" data-mock="true">
+                        <div class="w-48 h-32 bg-white dark:bg-gray-700 rounded-lg p-2 rotate-[2deg]">
+                            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&h=300" 
+                                 alt="Mystical atmospheric detail" 
+                                 class="w-full h-full object-cover rounded image-placeholder" 
+                                 data-mock-image="true" />
+                        </div>
+                    </div>
+                    
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ScrapbookGallery -->
+
+            <!-- @COMPONENT: TextOverlay [position, content] -->
+            <div class="absolute bottom-0 left-0 right-0 h-[30%] bg-gradient-to-t from-black/80 via-black/60 to-transparent backdrop-blur-sm">
+                <div class="absolute bottom-0 left-0 right-0 p-8">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="text-3xl md:text-4xl font-story font-semibold text-white mb-4" data-bind="pageTitle" data-mock="true">
+                            Chapter 1: The Awakening
+                        </h2>
+                        <p class="text-lg md:text-xl font-story text-gray-200 leading-relaxed" data-bind="pageContent" data-mock="true">
+                            In the ancient lands where cherry blossoms dance with the wind, a young warrior discovers the power that has been dormant within. The temple bells echo across the mountains, calling forth a destiny that will reshape the very fabric of reality. As the morning mist rises, so too does the courage needed to face the trials ahead.
+                        </p>
+                        
+                        <!-- Optional centered text positioning -->
+                        <!-- @STATE: textPosition:string = 'bottom' | 'center' -->
+                        <!-- This text overlay can be repositioned to center of panel when textPosition === 'center' -->
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: TextOverlay -->
+
+            <!-- Page Progress Indicator -->
+            <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2">
+                <div class="flex space-x-2">
+                    <!-- @MAP: Array(totalPages).fill().map((_, index) => ( -->
+                    <div class="w-2 h-2 rounded-full bg-white/50 data-[active=true]:bg-white transition-all duration-300" data-active="true" data-mock="true"></div>
+                    <div class="w-2 h-2 rounded-full bg-white/30 transition-all duration-300" data-mock="true"></div>
+                    <div class="w-2 h-2 rounded-full bg-white/30 transition-all duration-300" data-mock="true"></div>
+                    <div class="w-2 h-2 rounded-full bg-white/30 transition-all duration-300" data-mock="true"></div>
+                    <div class="w-2 h-2 rounded-full bg-white/30 transition-all duration-300" data-mock="true"></div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+
+        </div>
+        <!-- @END_COMPONENT: StoryPanel -->
+
+        <!-- @COMPONENT: BlogSection -->
+        <section id="blog" class="min-h-screen bg-white dark:bg-gray-800 py-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-12">Blog & Updates</h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- @MAP: blogPosts.map(post => ( -->
+                    <article class="bg-gray-50 dark:bg-gray-900 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300" data-mock="true">
+                        <!-- A creative workspace with manga drawing tools and sketches -->
+                        <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                             alt="Creative workspace with manga tools" 
+                             class="w-full h-48 object-cover rounded-t-xl" />
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2" data-bind="post.title">Character Design Process</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-4" data-bind="post.excerpt">Exploring the creative journey behind developing memorable manga characters...</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500 dark:text-gray-500" data-bind="post.date">March 15, 2024</span>
+                                <a href="#" class="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium">Read More</a>
+                            </div>
+                        </div>
+                    </article>
+                    
+                    <article class="bg-gray-50 dark:bg-gray-900 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300" data-mock="true">
+                        <!-- A traditional Japanese garden with artistic inspiration -->
+                        <img src="https://images.unsplash.com/photo-1480796927426-f609979314bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                             alt="Traditional Japanese garden inspiration" 
+                             class="w-full h-48 object-cover rounded-t-xl" />
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2" data-bind="post.title">Finding Inspiration in Nature</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-4" data-bind="post.excerpt">How traditional Japanese landscapes influence modern manga storytelling...</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500 dark:text-gray-500" data-bind="post.date">March 10, 2024</span>
+                                <a href="#" class="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium">Read More</a>
+                            </div>
+                        </div>
+                    </article>
+                    
+                    <article class="bg-gray-50 dark:bg-gray-900 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300" data-mock="true">
+                        <!-- A digital art setup with drawing tablet and stylus -->
+                        <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" 
+                             alt="Digital art setup with drawing tablet" 
+                             class="w-full h-48 object-cover rounded-t-xl" />
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2" data-bind="post.title">Digital vs Traditional Art</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-4" data-bind="post.excerpt">Comparing workflows and techniques between digital and traditional manga creation...</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500 dark:text-gray-500" data-bind="post.date">March 5, 2024</span>
+                                <a href="#" class="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium">Read More</a>
+                            </div>
+                        </div>
+                    </article>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: BlogSection -->
+
+        <!-- @COMPONENT: SocialsSection -->
+        <section id="socials" class="min-h-screen bg-gray-100 dark:bg-gray-900 py-16">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-12">Connect & Follow</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 text-center hover:shadow-xl transition-shadow duration-300">
+                        <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-instagram text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Instagram</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">Daily sketches and behind-the-scenes content</p>
+                        <a href="#" class="inline-block bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-full hover:shadow-lg transition-shadow duration-300">
+                            Follow @mangacanvas
+                        </a>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 text-center hover:shadow-xl transition-shadow duration-300">
+                        <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-twitter text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Twitter</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">Updates, news, and community discussions</p>
+                        <a href="#" class="inline-block bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300">
+                            Follow @mangacanvas
+                        </a>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 text-center hover:shadow-xl transition-shadow duration-300">
+                        <div class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-youtube text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">YouTube</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">Speed art videos and tutorials</p>
+                        <a href="#" class="inline-block bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300">
+                            Subscribe
+                        </a>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 text-center hover:shadow-xl transition-shadow duration-300">
+                        <div class="w-16 h-16 bg-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-discord text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Discord</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">Join the manga artist community</p>
+                        <a href="#" class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300">
+                            Join Server
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: SocialsSection -->
+
+        <!-- @COMPONENT: ContactSection -->
+        <section id="contact" class="min-h-screen bg-white dark:bg-gray-800 py-16">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-12">Get In Touch</h2>
+                
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Let's Create Together</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-8">
+                            Whether you're interested in collaboration, commissions, or just want to chat about manga and art, I'd love to hear from you!
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-envelope text-indigo-600 mr-4"></i>
+                                <span class="text-gray-700 dark:text-gray-300">hello@mangacanvas.com</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-phone text-indigo-600 mr-4"></i>
+                                <span class="text-gray-700 dark:text-gray-300">+1 (555) 123-4567</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-map-marker-alt text-indigo-600 mr-4"></i>
+                                <span class="text-gray-700 dark:text-gray-300">Tokyo, Japan</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form class="space-y-6" data-implementation="Contact form submission">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Name</label>
+                            <input type="text" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Your name">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                            <input type="email" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="your@email.com">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Subject</label>
+                            <input type="text" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="What's this about?">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message</label>
+                            <textarea rows="5" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Tell me about your project or idea..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-6 rounded-lg font-medium transition-colors duration-300">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: ContactSection -->
+
+    </main>
+    <!-- @END_COMPONENT: StoryContainer -->
+
+    <script>
+    (function() {
+        // Theme Management
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+        
+        function updateTheme() {
+            if (darkMode) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').className = 'fas fa-sun text-lg';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('themeIcon').className = 'fas fa-moon text-lg';
+            }
+            localStorage.setItem('darkMode', darkMode);
+        }
+        
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            darkMode = !darkMode;
+            updateTheme();
+            // TODO: Add page flip sound effect
+        });
+        
+        // Initialize theme
+        updateTheme();
+        
+        // Audio Management
+        let audioMuted = localStorage.getItem('audioMuted') === 'true';
+        
+        function updateAudioState() {
+            const icon = document.getElementById('audioIcon');
+            if (audioMuted) {
+                icon.className = 'fas fa-volume-mute text-gray-700 dark:text-gray-300 text-lg';
+            } else {
+                icon.className = 'fas fa-volume-up text-gray-700 dark:text-gray-300 text-lg';
+            }
+            localStorage.setItem('audioMuted', audioMuted);
+            // TODO: Apply mute state to all audio elements
+        }
+        
+        document.getElementById('globalAudioToggle').addEventListener('click', function() {
+            audioMuted = !audioMuted;
+            updateAudioState();
+            // TODO: Toggle global audio state
+        });
+        
+        // Initialize audio state
+        updateAudioState();
+        
+        // Story Navigation
+        let currentPage = 1;
+        const totalPages = 5;
+        
+        function updatePageProgress() {
+            // TODO: Update progress indicators and page content
+            console.log(`Current page: ${currentPage}/${totalPages}`);
+        }
+        
+        // Navigation click handlers
+        document.querySelector('.nav-left').addEventListener('click', function() {
+            if (currentPage > 1) {
+                currentPage--;
+                updatePageProgress();
+                // TODO: Play page flip sound
+                // TODO: Implement page transition animation
+            }
+        });
+        
+        document.querySelector('.nav-right').addEventListener('click', function() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                updatePageProgress();
+                // TODO: Play page flip sound
+                // TODO: Implement page transition animation
+            }
+        });
+        
+        // Skip to Contact
+        document.querySelector('[data-event="click:skipToContact"]').addEventListener('click', function() {
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            // TODO: Play navigation sound
+        });
+        
+        // Mobile touch handling
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        document.querySelector('.story-panel').addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        document.querySelector('.story-panel').addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+        
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next page
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        updatePageProgress();
+                    }
+                } else {
+                    // Swipe right - previous page
+                    if (currentPage > 1) {
+                        currentPage--;
+                        updatePageProgress();
+                    }
+                }
+            }
+        }
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+        
+        // Initialize
+        updatePageProgress();
+        
+        // TODO: Initialize background music for story section
+        // TODO: Preload page content and images
+        // TODO: Implement Framer Motion animations
+        
+    })();
+    </script>
+
+</body>
+</html>
