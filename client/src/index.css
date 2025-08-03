@@ -91,26 +91,26 @@
     background-size: 200px 100%;
   }
 
-  .navigation-area {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 50%;
-    z-index: 10;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  .dialogue-box-enter {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
   }
 
-  .navigation-area:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+  .dialogue-box-enter-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
   }
 
-  .nav-left {
-    left: 0;
+  .page-transition-enter {
+    opacity: 0;
+    transform: scale(0.95);
   }
 
-  .nav-right {
-    right: 0;
+  .page-transition-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
   }
 
   @keyframes shimmer {

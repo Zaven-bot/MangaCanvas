@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { useAudio } from "@/context/audio-context";
 
-const TOTAL_PAGES = 5;
+const TOTAL_PAGES = 10;
 
 export function useStoryNavigation() {
   const [currentPage, setCurrentPage] = useState(1);

@@ -1,0 +1,101 @@
+Please refactor the Story experience while keeping the modern fullscreen slide design I like, but restore the manga personality and 10-page story flow.
+
+Project Tech Stack (Keep the Same)
+Framework: Next.js with TypeScript
+
+Styling: Tailwind CSS
+
+Animations: Framer Motion for transitions and micro-interactions
+
+Backend / API: Next.js API routes
+
+Database: Supabase for contact form submissions
+
+Deployment: Vercel-ready
+
+Maintain all existing blog, socials, and contact pages
+
+Changes to Implement
+1. Navigation & Page Interaction
+Remove or reduce the large gray hover overlay for left/right navigation.
+
+Navigation should feel subtle and clean:
+
+Right click area → next page
+
+Left click area → previous page
+
+Keep page number / progress indicator visible.
+
+Optional: small arrows for clarity without clutter.
+
+2. Story Text Design
+Restore dialog box style with name above text (like original manga style).
+
+Text in a styled speech/dialogue box with:
+
+Subtle shadow for readability
+
+Animated entry (fade or slide) via Framer Motion
+
+3. Skip to Contact Button
+Keep Skip to Contact, but make it less obtrusive:
+
+Move to top-center or top-right above the story panel
+
+Style as small pill button
+
+Optional fade or hover highlight to reduce visual dominance
+
+4. Landing Page / First Slide
+Restore the landing page as the first slide:
+
+Include “Hi! I’m Ian :)” intro, quick stats, and a Start Story prompt
+
+This serves as homepage content in fullscreen slideshow format
+
+From here, the user can click/slide to start the story
+
+5. Story Flow
+Restore the full 10-page story, not just 5 pages.
+
+Story should feel continuous, even as discrete fullscreen slides.
+
+Add smooth page transitions with Framer Motion.
+
+6. Navbar
+Return to top navbar layout (classic horizontal style).
+
+Include: Home | Story | Socials | Contact | Blog.
+
+Contact must remain accessible in navbar.
+
+Dark/Light mode toggle floats bottom-right, away from other controls.
+
+7. Story Page Layout
+Each page can hold 2–4 image placeholders, arranged like a scrapbook collage:
+
+Slight tilt or layering for playful feel
+
+Soft shadows for depth
+
+Keep dialogue box overlay for text as in #2.
+
+Maintain fullscreen slideshow layout with viewport-fit (no scrolling).
+
+8. Audio Behavior
+Story section music autoplay + hover/page-flip sound effects remain.
+
+Global mute/unmute toggle moved outside story, controlling all site audio.
+
+All other pages (Blog, Socials, Contact) remain scrollable and functional with optional ambient music.
+
+Goal
+Maintain the modern fullscreen slide design that looks recruiter-ready.
+
+Restore manga-inspired personality with scrapbook collage, dialogue boxes, and 10-page flow.
+
+Fix navigation and UI clutter, make it intuitive and immersive.
+
+Ensure the site is responsive, mobile-friendly, and Vercel-ready.
+

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
 import { ScrapbookGallery } from "./scrapbook-gallery";
 import { StoryTextOverlay } from "./text-overlay";
 import { useStoryNavigation } from "@/hooks/use-story-navigation";
@@ -30,59 +31,82 @@ export function StoryPanel() {
   };
 
   return (
-    <div className="story-panel relative bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 overflow-hidden">
-      {/* Navigation Areas */}
+    <motion.div 
+      className="story-panel relative bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.8 }}
+    >
+      {/* Subtle Navigation Areas */}
       <div 
-        className="navigation-area nav-left"
+        className="absolute top-0 bottom-0 left-0 w-1/2 z-10 cursor-pointer"
         onClick={previousPage}
         onMouseEnter={playHover}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         {hasPreviousPage && (
-          <div className="absolute left-4 top-1/2 transform -translate-y-1/2 opacity-0 hover:opacity-100 transition-opacity duration-300">
-            <div className="bg-black/30 rounded-full p-3">
-              <ChevronLeft className="text-white text-2xl" />
+          <motion.div 
+            className="absolute left-6 top-1/2 transform -translate-y-1/2"
+            initial={{ opacity: 0, x: -20 }}
+            whileHover={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="bg-white/20 dark:bg-black/30 backdrop-blur-sm rounded-full p-2 shadow-lg">
+              <ChevronLeft className="text-gray-800 dark:text-white" size={20} />
             </div>
-          </div>
+          </motion.div>
         )}
       </div>
       
       <div 
-        className="navigation-area nav-right"
+        className="absolute top-0 bottom-0 right-0 w-1/2 z-10 cursor-pointer"
         onClick={nextPage}
         onMouseEnter={playHover}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         {hasNextPage && (
-          <div className="absolute right-4 top-1/2 transform -translate-y-1/2 opacity-0 hover:opacity-100 transition-opacity duration-300">
-            <div className="bg-black/30 rounded-full p-3">
-              <ChevronRight className="text-white text-2xl" />
+          <motion.div 
+            className="absolute right-6 top-1/2 transform -translate-y-1/2"
+            initial={{ opacity: 0, x: 20 }}
+            whileHover={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="bg-white/20 dark:bg-black/30 backdrop-blur-sm rounded-full p-2 shadow-lg">
+              <ChevronRight className="text-gray-800 dark:text-white" size={20} />
             </div>
-          </div>
+          </motion.div>
         )}
       </div>
 
-      {/* Scrapbook Gallery */}
-      <ScrapbookGallery currentPage={currentPage} />
+      {/* Scrapbook Gallery with transition */}
+      <motion.div
+        key={currentPage}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+      >
+        <ScrapbookGallery currentPage={currentPage} />
+      </motion.div>
 
       {/* Text Overlay */}
       <StoryTextOverlay currentPage={currentPage} />
 
       {/* Page Progress Indicator */}
-      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2">
-        <div className="flex space-x-2">
+      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-30">
+        <div className="flex space-x-2 bg-black/20 backdrop-blur-sm rounded-full px-4 py-2">
           {Array.from({ length: totalPages }, (_, index) => (
-            <div
+            <motion.div
               key={index}
               className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                index + 1 === currentPage ? "bg-white" : "bg-white/30"
+                index + 1 === currentPage ? "bg-white" : "bg-white/40"
               }`}
+              whileHover={{ scale: 1.2 }}
             />
           ))}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
