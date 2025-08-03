@@ -1,10 +1,15 @@
 # Overview
 
-MangaCanvas is an interactive manga storytelling web application that combines modern web technologies to create an immersive reading experience. The application features a story panel with scrapbook-style gallery layouts, interactive navigation, theme switching, and audio controls. Built as a full-stack application with a React frontend and Express backend, it includes user authentication capabilities and is designed to showcase manga artwork in an engaging, book-like interface.
+MangaCanvas is an interactive manga storytelling web application that combines modern web technologies to create an immersive reading experience. The application features a 10-page story with scrapbook-style gallery layouts, manga-inspired dialogue boxes, interactive navigation, theme switching, and audio controls. Built as a full-stack application with a React frontend and Express backend, it includes enhanced animations, background music, and playful micro-interactions while maintaining a professional appearance suitable for portfolios and recruitment.
 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+Default theme: Dark mode (user can toggle to light mode)
+Story experience: 10-page manga-style narrative with character dialogue boxes
+Navigation: Subtle click-based navigation (left/right areas) with minimal visual overlay
+Audio: Background music with global mute/unmute, micro-interactions always audible
+Design: Modern, professional look with playful personality through animations and hover effects
 
 # System Architecture
 
@@ -86,5 +91,7 @@ The application uses multiple state management approaches:
 - **React Hook Form**: Form state management and validation
 
 ## Audio & Media
-- **Web Audio API**: Browser-native audio processing for sound effects
-- **HTML5 Media**: Native media controls and playback management
+- **Web Audio API**: Browser-native audio processing for sound effects and background music
+- **Framer Motion**: Advanced animations for page transitions, hover effects, and micro-interactions
+- **Background Music System**: Ambient audio tracks for enhanced user experience
+- **Micro-interaction Sounds**: Page flips, button hovers, and navigation feedback

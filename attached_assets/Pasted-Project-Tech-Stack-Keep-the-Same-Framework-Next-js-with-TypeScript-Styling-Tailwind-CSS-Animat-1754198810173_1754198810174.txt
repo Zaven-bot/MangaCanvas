@@ -1,0 +1,84 @@
+Project Tech Stack (Keep the Same)
+Framework: Next.js with TypeScript
+
+Styling: Tailwind CSS
+
+Animations: Framer Motion for transitions and micro-interactions
+
+Backend / API: Next.js API routes
+
+Database: Supabase for contact form submissions
+
+Deployment: Vercel-ready
+
+1. Story Pages
+Remove page number in the navbar, but keep progress dots to show story progression.
+
+Navigation:
+
+Click right side → next page
+
+Click left side → previous page
+
+Optional small arrows for subtle guidance
+
+No large gray hover overlay on left/right
+
+Skip to Contact stays as small, unobtrusive pill button above the panel.
+
+Fullscreen scrapbook collage layout:
+
+2–4 image placeholders per page
+
+Images can be slightly tilted/layered with soft shadows for depth
+
+Dialog box style restored:
+
+Character/page name above text
+
+Speech bubble style box with Framer Motion fade/slide animation
+
+2. Blog Page Improvements
+Add more blog placeholders to visualize multiple posts.
+
+Add a toggle for Gallery View and List View:
+
+Gallery View = grid of blog cards (current style)
+
+List View = stacked posts with preview image, title, and excerpt
+
+Blog cards should have playful hover animations (lift/tilt, subtle glow).
+
+3. Make the Site More Fun
+Keep clean, modern look, but add subtle playful personality:
+
+Hover animations for buttons, story images, blog cards, and social icons
+
+Gentle bounce/tilt or parallax depth for scrapbook images
+
+Subtle manga-inspired background detail (light pattern or animated gradient)
+
+Micro-interaction sounds (always on):
+
+Page flips, button hovers, blog/social hover sounds
+
+Soft and subtle for professional feel
+
+4. Audio Behavior
+Story background music autoplay with a global mute/unmute toggle in bottom-right:
+
+Mute/unmute affects background music only
+
+Micro-interaction sounds always play regardless of toggle
+
+Background music may play in story and optionally on other pages.
+
+5. Global Notes
+Maintain Dark/Light mode toggle in bottom-right corner, floating and unobtrusive.
+
+Keep all current pages and functionality: Story, Socials, Blog, Contact.
+
+Ensure site remains responsive, mobile-friendly, and professional.
+
+Deploy-ready on Vercel.
+

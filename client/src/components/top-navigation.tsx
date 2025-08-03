@@ -41,13 +41,7 @@ export function TopNavigation() {
             </div>
           </div>
           
-          {isStoryPage && (
-            <div className="flex items-center space-x-4">
-              <div className="text-sm text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full">
-                <span className="font-medium">{currentPage}</span> / <span>{totalPages}</span>
-              </div>
-            </div>
-          )}
+          {/* Remove page numbers from navbar - progress dots will show in story panel */}
           
           {/* Mobile Menu Button - Show on smaller screens */}
           <div className="md:hidden flex items-center">
